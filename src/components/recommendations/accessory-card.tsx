@@ -65,8 +65,8 @@ export function AccessoryCard({
           isDisabled
             ? "cursor-not-allowed bg-slate-200 text-slate-500"
             : selected
-              ? "bg-slate-900 text-white hover:bg-slate-700"
-              : "bg-blue-700 text-white hover:bg-blue-800"
+              ? "bg-slate-900 !text-white hover:bg-slate-700"
+              : "bg-blue-700 !text-white hover:bg-blue-800"
         }`}
       >
         {isDisabled ? "Kan ikke velges" : selected ? "Fjern fra pakke" : "Legg til i pakke"}

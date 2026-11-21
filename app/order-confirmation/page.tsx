@@ -18,7 +18,7 @@ export default function OrderConfirmationPage() {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           href="/products"
-          className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+          className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-emerald-800"
         >
           Fortsett å handle
         </Link>

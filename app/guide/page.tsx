@@ -14,7 +14,7 @@ const steps = ["Hva trenger du?", "Behov", "Kontekst", "Prioritering"];
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2";
 const primary =
-  "rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800 disabled:opacity-50";
+  "rounded-lg bg-slate-900 px-4 py-2 font-semibold !text-white hover:bg-slate-800 disabled:opacity-50";
 const secondary =
   "rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold !text-slate-900 hover:bg-slate-50";
 
@@ -196,7 +196,7 @@ export default function GuidePage() {
               onClick={() => setStep(index)}
               className={`w-full rounded-lg px-2 py-2 text-center transition ${
                 step === index
-                  ? "bg-slate-900 text-white"
+                  ? "bg-slate-900 !text-white"
                   : "bg-white text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
               }`}
             >
@@ -244,7 +244,7 @@ export default function GuidePage() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  className="rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold !text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                   onClick={analyseWithAi}
                   disabled={isAnalysing || (!needText.trim() && !searchText.trim())}
                 >

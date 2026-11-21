@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { buildPackageSummary, generatePackageSuggestions } from "@/src/services/compatibility/accessories";
 import { formatNok } from "@/src/services/format/price";
+import type { CartItem } from "@/src/services/cart/session";
 import {
   addToCart,
   clearCart,
@@ -18,11 +19,14 @@ import {
 import { productRepository } from "@/src/services/products/repository";
 
 export default function CartPage() {
-  const [items, setItems] = useState(loadCartItems());
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const sync = () => setItems(loadCartItems());
     sync();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsHydrated(true);
     return onCartUpdated(sync);
   }, []);
 
@@ -82,11 +86,13 @@ export default function CartPage() {
   }, [items, productsById]);
 
   useEffect(() => {
+    if (!isHydrated) return;
+
     const pendingOffer = loadPendingPackageOffer();
     if (pendingOffer && !packageOffer) {
       clearPendingPackageOffer();
     }
-  }, [items, packageOffer]);
+  }, [isHydrated, items, packageOffer]);
 
   function addOfferedPackageToCart() {
     if (!packageOffer) return;
@@ -101,12 +107,16 @@ export default function CartPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Handlekurv</h1>
 
-      {lines.length === 0 ? (
+      {!isHydrated ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-6">
+          <p className="text-sm text-slate-600">Henter handlekurven…</p>
+        </div>
+      ) : lines.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-6">
           <p className="text-slate-700">Handlekurven er tom.</p>
           <Link
             href="/products"
-            className="mt-4 inline-flex rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="mt-4 inline-flex rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold !text-white hover:bg-slate-800"
           >
             Se produkter
           </Link>
@@ -151,7 +161,7 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={addOfferedPackageToCart}
-                  className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                  className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold !text-white hover:bg-slate-800"
                 >
                   Legg til pakketilbud
                 </button>
@@ -181,12 +191,23 @@ export default function CartPage() {
                 {lines.map((line) => (
                   <tr key={line.productId} className="border-b border-slate-100">
                     <td className="py-3">
-                      <Link
-                        href={`/products/${line.product.slug}`}
-                        className="font-semibold text-slate-900 hover:text-slate-700"
-                      >
-                        {line.product.name}
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                          <Image
+                            src={line.product.image}
+                            alt=""
+                            fill
+                            sizes="48px"
+                            className="object-contain p-1"
+                          />
+                        </div>
+                        <Link
+                          href={`/products/${line.product.slug}`}
+                          className="font-semibold text-slate-900 hover:text-slate-700"
+                        >
+                          {line.product.name}
+                        </Link>
+                      </div>
                     </td>
                     <td className="py-3 text-right">{formatNok(line.product.priceNok)}</td>
                     <td className="py-3 text-right">
@@ -231,7 +252,7 @@ export default function CartPage() {
               </button>
               <Link
                 href="/order-confirmation"
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold !text-white hover:bg-slate-800"
               >
                 Bekreft bestilling
               </Link>

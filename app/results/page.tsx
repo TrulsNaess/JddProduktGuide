@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AddToCartButton } from "@/src/components/cart/add-to-cart-button";
-import { AccessoryCard } from "@/src/components/recommendations/accessory-card";
+import { ProductCard } from "@/src/components/products/product-card";
 import { RecommendationCard } from "@/src/components/recommendations/recommendation-card";
 import { Section } from "@/src/components/ui/section";
-import { addToCart } from "@/src/services/cart/session";
-import { buildPackageSummary, generatePackageSuggestions } from "@/src/services/compatibility/accessories";
 import { formatNok } from "@/src/services/format/price";
 import { clearGuideAnswers, loadGuideAnswers } from "@/src/services/guide/session";
 import { productRepository } from "@/src/services/products/repository";
@@ -39,17 +37,10 @@ function priorityLabel(value?: Priority): string {
 
 export default function ResultsPage() {
   const products = productRepository.getMainProducts();
-  const accessories = useMemo(
-    () => productRepository.getAccessories().filter((item) => !item.isDemo),
-    [],
-  );
   const [answers, setAnswers] = useState<GuideAnswers>({});
-  const [selectedAccessoryIds, setSelectedAccessoryIds] = useState<string[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [aiRecommendation, setAiRecommendation] = useState<AiRecommendationResponse | null>(null);
   const [isAnalysing, setIsAnalysing] = useState(false);
-  const [isRecommendationSettled, setIsRecommendationSettled] = useState(false);
-  const [packageAdded, setPackageAdded] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -76,8 +67,6 @@ export default function ResultsPage() {
     const hasInput = !!answersForRecommendation.productIntentText?.trim();
 
     if (!hasInput) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsRecommendationSettled(true);
       return;
     }
 
@@ -85,7 +74,6 @@ export default function ResultsPage() {
 
     async function runAiRecommendation() {
       setIsAnalysing(true);
-      setIsRecommendationSettled(false);
 
       try {
         const response = await fetch("/api/guide-recommendation", {
@@ -105,7 +93,6 @@ export default function ResultsPage() {
       } finally {
         if (!cancelled) {
           setIsAnalysing(false);
-          setIsRecommendationSettled(true);
         }
       }
     }
@@ -148,59 +135,42 @@ export default function ResultsPage() {
     };
   }, [bestProduct, ranking.allRanked]);
 
-  const packageOfferSuggestions = useMemo(
-    () =>
-      bestProduct
-        ? generatePackageSuggestions(bestProduct, accessories).slice(0, 2)
-        : [],
-    [bestProduct, accessories],
-  );
+  const similarProducts = useMemo(() => {
+    if (!bestProduct) return [];
 
-  const selectedAccessories = accessories.filter((item) =>
-    selectedAccessoryIds.includes(item.id),
-  );
-
-  const packageSummary = bestProduct
-    ? buildPackageSummary(bestProduct, selectedAccessories)
-    : null;
-
-  useEffect(() => {
-    if (!isHydrated || !isRecommendationSettled || !bestProduct) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSelectedAccessoryIds(packageOfferSuggestions.map((suggestion) => suggestion.product.id));
-  }, [bestProduct, isHydrated, isRecommendationSettled, packageOfferSuggestions]);
-
-  function toggleAccessory(productId: string) {
-    setSelectedAccessoryIds((prev) => {
-      if (prev.includes(productId)) {
-        return prev.filter((id) => id !== productId);
-      }
-
-      return [...prev, productId];
-    });
-  }
-
-  function addPackageToCart() {
-    if (!bestProduct) return;
-
-    addToCart(bestProduct.id, 1, { source: "guide", suppressPackageOffer: true });
-    selectedAccessories.forEach((item) =>
-      addToCart(item.id, 1, { source: "guide", suppressPackageOffer: true }),
+    const rankedProductIds = new Map(
+      ranking.allRanked.map((result, index) => [result.productId, index]),
     );
-    setPackageAdded(true);
-  }
+    const productCategory = bestProduct.category.split(" · ")[0];
+    const categoryMatches = products
+      .filter(
+        (product) =>
+          product.id !== bestProduct.id &&
+          product.category.split(" · ")[0] === productCategory,
+      )
+      .sort(
+        (a, b) =>
+          (rankedProductIds.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+          (rankedProductIds.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+      );
+    const rankedAlternatives = ranking.allRanked
+      .filter((result) => result.productId !== bestProduct.id)
+      .flatMap((result) => {
+        const product = productRepository.getById(result.productId);
+        return product ? [product] : [];
+      });
 
-  function addProductOnlyToCart() {
-    if (!bestProduct) return;
-
-    addToCart(bestProduct.id, 1, { source: "guide", suppressPackageOffer: true });
-    setPackageAdded(true);
-  }
+    return [...categoryMatches, ...rankedAlternatives]
+      .filter(
+        (product, index, candidates) =>
+          candidates.findIndex((candidate) => candidate.id === product.id) === index,
+      )
+      .slice(0, 3);
+  }, [bestProduct, products, ranking.allRanked]);
 
   function restartGuide() {
     clearGuideAnswers();
     setAnswers({});
-    setSelectedAccessoryIds([]);
     setAiRecommendation(null);
   }
 
@@ -224,7 +194,7 @@ export default function ResultsPage() {
         <div className="flex gap-3">
           <Link
             href="/guide"
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
           >
             Start produktguiden
           </Link>
@@ -309,7 +279,7 @@ export default function ResultsPage() {
             </Link>
             <Link
               href="/products"
-              className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
             >
               Se vårt sortiment
             </Link>
@@ -336,91 +306,25 @@ export default function ResultsPage() {
               Gå til handlekurv
             </Link>
           </div>
-          {packageAdded ? (
-            <p className="text-sm font-medium text-emerald-700" role="status">
-              Anbefalingen og valgt tilbehør er lagt i handlekurven.
-            </p>
-          ) : null}
-
-          <Section
-            title="Pakketilbud"
-            description="Anbefalingen består av hovedproduktet og tilbehøret som trengs. Fjern det tilbehøret du ikke trenger."
-          >
-            <div className="grid gap-4 lg:grid-cols-2">
-              {packageOfferSuggestions.length > 0 ? (
-                packageOfferSuggestions.map((suggestion) => (
-                  <AccessoryCard
-                    key={suggestion.product.id}
-                    suggestion={suggestion}
-                    selected={selectedAccessoryIds.includes(suggestion.product.id)}
-                    onToggle={toggleAccessory}
-                  />
-                ))
-              ) : (
-                <p className="text-sm text-slate-600">
-                  Ingen registrerte tilbehørsforslag for dette produktet.
-                </p>
-              )}
-            </div>
-
-            {packageSummary ? (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[340px] border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-left text-slate-700">
-                        <th className="py-2 pr-4">Produkt</th>
-                        <th className="py-2 text-right">Pris</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {packageSummary.lines.map((line) => (
-                        <tr key={line.productId} className="border-b border-slate-100">
-                          <td className="py-2 pr-4 text-slate-700">{line.name}</td>
-                          <td className="py-2 text-right text-slate-900">
-                            {formatNok(line.priceNok)}
-                          </td>
-                        </tr>
-                      ))}
-                      <tr>
-                        <td className="pt-3 pr-4 font-semibold text-slate-700">Samlet pris</td>
-                        <td className="pt-3 text-right font-semibold text-slate-900">
-                          {formatNok(packageSummary.subtotalNok)}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="pt-1 pr-4 font-semibold text-slate-700">Pakkerabatt</td>
-                        <td className="pt-1 text-right font-semibold text-emerald-700">
-                          - {formatNok(packageSummary.packageDiscountNok)}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="pt-1 pr-4 text-lg font-semibold text-slate-900">Total</td>
-                        <td className="pt-1 text-right text-lg font-semibold text-slate-900">
-                          {formatNok(packageSummary.totalNok)}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <button
-                  type="button"
-                  onClick={addPackageToCart}
-                  className="mt-4 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
-                >
-                  Legg pakken i handlekurven
-                </button>
-                <button
-                  type="button"
-                  onClick={addProductOnlyToCart}
-                  className="mt-4 ml-3 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-                >
-                  Legg kun hovedproduktet i handlekurven
-                </button>
-              </div>
-            ) : null}
-          </Section>
         </>
+      ) : null}
+
+      {similarProducts.length > 0 ? (
+        <Section
+          title="Lignende produkter"
+          description="Andre produkter som også passer til behovet ditt."
+        >
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {similarProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                fullCardLink={false}
+                showAddToCart
+              />
+            ))}
+          </div>
+        </Section>
       ) : null}
 
       <div className="flex flex-wrap gap-3">
@@ -433,7 +337,7 @@ export default function ResultsPage() {
         <Link
           href="/guide"
           onClick={restartGuide}
-          className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
         >
           Start guiden på nytt
         </Link>

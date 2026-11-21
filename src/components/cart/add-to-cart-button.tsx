@@ -48,7 +48,7 @@ export function AddToCartButton({
     : null;
 
   function handleClick() {
-    if (source === "guide" || packageSuggestions.length === 0) {
+    if (suppressPackageOffer || packageSuggestions.length === 0) {
       addToCart(productId, quantity, { source, suppressPackageOffer });
       setAdded(true);
       window.setTimeout(() => setAdded(false), 1300);
@@ -91,7 +91,7 @@ export function AddToCartButton({
         onClick={handleClick}
         className={
           className ??
-          "rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          "rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
         }
       >
         {added ? "Lagt til" : label}
@@ -193,7 +193,7 @@ export function AddToCartButton({
               <button
                 type="button"
                 onClick={addCompletePackage}
-                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
               >
                 Legg fullstendig pakke i handlekurven
               </button>

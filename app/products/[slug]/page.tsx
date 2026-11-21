@@ -199,7 +199,7 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
         </Link>
         <Link
           href="/products"
-          className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
         >
           Se alle produkter
         </Link>
