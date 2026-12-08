@@ -11,14 +11,24 @@ interface ProductCategory {
 
 interface ProductCatalogProps {
   categories: ProductCategory[];
+  initialCategory?: string;
+  initialQuery?: string;
 }
 
-export function ProductCatalog({ categories }: ProductCatalogProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+export function ProductCatalog({
+  categories,
+  initialCategory,
+  initialQuery = "",
+}: ProductCatalogProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(
+    initialCategory && categories.some((category) => category.name === initialCategory)
+      ? initialCategory
+      : null,
+  );
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(
     null,
   );
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchQuery = initialQuery;
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase("nb");
   const selectedProducts = categories.find(
     (category) => category.name === "Installasjonsmateriell",
@@ -68,20 +78,6 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
   return (
     <div className="space-y-6">
       <div>
-        <label
-          htmlFor="product-search"
-          className="mb-2 block text-sm font-semibold text-slate-700"
-        >
-          Søk i produktene
-        </label>
-        <input
-          id="product-search"
-          type="search"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="Søk etter produkt, varenummer eller beskrivelse"
-          className="mb-5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
-        />
         <div
           aria-label="Filtrer produkter etter kategori"
           className="flex flex-wrap gap-2"
@@ -90,7 +86,7 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
           <button
             type="button"
             aria-pressed={selectedCategory === null}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`border px-4 py-2 text-sm font-bold transition-colors ${
               selectedCategory === null
                 ? "border-slate-900 bg-slate-900 text-white"
                 : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
@@ -110,7 +106,7 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
                 key={name}
                 type="button"
                 aria-pressed={isSelected}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`border px-4 py-2 text-sm font-bold transition-colors ${
                   isSelected
                     ? "border-slate-900 bg-slate-900 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
@@ -135,7 +131,7 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
             <button
               type="button"
               aria-pressed={selectedSubcategory === null}
-              className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+              className={`border px-3 py-1.5 text-sm transition-colors ${
                 selectedSubcategory === null
                   ? "border-amber-600 bg-amber-600 text-white"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"
@@ -149,7 +145,7 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
                 key={subcategory}
                 type="button"
                 aria-pressed={selectedSubcategory === subcategory}
-                className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                className={`border px-3 py-1.5 text-sm transition-colors ${
                   selectedSubcategory === subcategory
                     ? "border-amber-600 bg-amber-600 text-white"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"
@@ -175,6 +171,7 @@ export function ProductCatalog({ categories }: ProductCatalogProps) {
           <section
             key={name}
             aria-labelledby={`category-${name}`}
+            id={name.toLocaleLowerCase("nb").replace(/[^a-z0-9]+/g, "-")}
             className="border-t border-slate-200 pt-6 first:border-t-0 first:pt-0"
           >
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">

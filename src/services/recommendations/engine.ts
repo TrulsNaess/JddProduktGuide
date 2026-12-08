@@ -43,6 +43,63 @@ function tokenize(text: string): string[] {
     .filter((token) => token.length > 2);
 }
 
+export type IntentCategory =
+  | "work-light"
+  | "camera"
+  | "trailer"
+  | "warning-light"
+  | "portable-light"
+  | "driving-light"
+  | "other";
+
+export function detectIntentCategory(text?: string): IntentCategory {
+  const normalized = (text ?? "").toLocaleLowerCase("nb");
+
+  if (
+    /(arbeidslys|arbeidslampe|arbeidslykt|flomlys|wide.?flood|floodlys|nærlys|nærområde)/.test(normalized)
+  ) {
+    return "work-light";
+  }
+  if (/(ryggekamera|bak kamera|kamera bak|blindsone|videoopptaker|bilkamera)/.test(normalized)) {
+    return "camera";
+  }
+  if (/(tilhenger|baklys|7-polet|13-polet|bajonettkontakt|tilhengerkabel)/.test(normalized)) {
+    return "trailer";
+  }
+  if (/(varsellys|varsellampe|blinklys|advarsellys|roterende lys)/.test(normalized)) {
+    return "warning-light";
+  }
+  if (/(hodelykt|lommelykt|oppladbar lykt|bærbart lys)/.test(normalized)) {
+    return "portable-light";
+  }
+  if (/(ekstralys|led-bar|led bar|fjernlys|kjørelys)/.test(normalized)) {
+    return "driving-light";
+  }
+  return "other";
+}
+
+export function matchesIntentCategory(product: Product, category: IntentCategory): boolean {
+  const productText = `${product.category} ${product.name} ${product.shortDescription} ${product.features.join(" ")}`.toLocaleLowerCase("nb");
+  const productType = `${product.category} ${product.name}`.toLocaleLowerCase("nb");
+
+  switch (category) {
+    case "work-light":
+      return /arbeidslys|arbeidslampe|arbeidslykt|flomlys|wide.?flood|floodlys/.test(productType);
+    case "camera":
+      return /kamera|opptaker|blindsone/.test(productText);
+    case "trailer":
+      return /tilhenger|baklys|kabelsett|kontakt/.test(productText);
+    case "warning-light":
+      return /varsellys|varsellampe|blinklys/.test(productText);
+    case "portable-light":
+      return /hodelykt|lommelykt|lykt|portable/.test(productText);
+    case "driving-light":
+      return /ekstralys|led-bar|led bar|fjernlys/.test(productText);
+    default:
+      return true;
+  }
+}
+
 export function recommendProducts(
   products: Product[],
   answers: GuideAnswers,
@@ -60,6 +117,16 @@ export function recommendProducts(
       const unmetAbsoluteRequirements: string[] = [];
       const matchedCriteria: string[] = [];
       let score = 0;
+
+      const intentText = `${answers.needText ?? ""} ${answers.productIntentText ?? ""}`.toLocaleLowerCase("nb");
+      const intentCategory = detectIntentCategory(intentText);
+      if (!matchesIntentCategory(product, intentCategory)) {
+        unmetAbsoluteRequirements.push(
+          intentCategory === "work-light"
+            ? "Dette produktet er ikke registrert som arbeidslys eller flomlys."
+            : "Dette produktet passer ikke den oppgitte produktgruppen.",
+        );
+      }
 
       if (answers.useCase) {
         const useCaseMatch = product.useCases.includes(answers.useCase);

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GuideAnswers } from "@/src/types/domain";
 import { productRepository } from "@/src/services/products/repository";
-import { recommendProducts } from "@/src/services/recommendations/engine";
+import {
+  detectIntentCategory,
+  matchesIntentCategory,
+  recommendProducts,
+} from "@/src/services/recommendations/engine";
 
 interface GuideRecommendationResponse {
   recommendedProductId?: string;
@@ -45,8 +49,14 @@ function rulesFallback(answers: GuideAnswers): GuideRecommendationResponse {
 function selectCandidates(answers: GuideAnswers) {
   const products = productRepository.getMainProducts();
   const queryTokens = tokenize(answers.productIntentText);
+  const intentText = `${answers.needText ?? ""} ${answers.productIntentText ?? ""}`;
+  const intentCategory = detectIntentCategory(intentText);
 
-  const scored = products
+  const categoryFiltered = products.filter((product) =>
+    matchesIntentCategory(product, intentCategory),
+  );
+
+  const scored = categoryFiltered
     .map((product) => {
       const searchable = [
         product.name,
@@ -112,7 +122,7 @@ export async function POST(request: NextRequest) {
           {
             role: "system",
             content:
-              "Du velger kun ett produkt-id fra kandidatlisten dersom behovet passer vårt sortiment. Hvis behovet er utenfor sortimentet, sett outOfScope=true og la recommendedProductId være null. Returner kun JSON med feltene recommendedProductId, summary, confidence, outOfScope. confidence må være low|medium|high.",
+              "Du velger kun ett produkt-id fra kandidatlisten. Kandidatlisten er allerede strengt filtrert til den oppgitte produktgruppen. Velg aldri et produkt i en annen gruppe, for eksempel baklys, tilbehør eller ekstralys når brukeren spør om arbeidslys/flomlys. Hvis ingen kandidat passer godt, sett outOfScope=true og la recommendedProductId være null. Returner kun JSON med feltene recommendedProductId, summary, confidence, outOfScope. confidence må være low|medium|high.",
           },
           {
             role: "user",

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AddToCartButton } from "@/src/components/cart/add-to-cart-button";
 import { ProductCard } from "@/src/components/products/product-card";
 import { RecommendationCard } from "@/src/components/recommendations/recommendation-card";
 import { Section } from "@/src/components/ui/section";
@@ -10,7 +9,12 @@ import { formatNok } from "@/src/services/format/price";
 import { clearGuideAnswers, loadGuideAnswers } from "@/src/services/guide/session";
 import { productRepository } from "@/src/services/products/repository";
 import { recommendProducts } from "@/src/services/recommendations/engine";
-import { GuideAnswers, Priority, RecommendationResult, ValuePreference } from "@/src/types/domain";
+import {
+  GuideAnswers,
+  Priority,
+  RecommendationResult,
+  ValuePreference,
+} from "@/src/types/domain";
 
 interface AiRecommendationResponse {
   recommendedProductId?: string;
@@ -29,9 +33,9 @@ function valuePreferenceLabel(value?: ValuePreference): string {
 function priorityLabel(value?: Priority): string {
   if (value === "price") return "Lavest mulig pris";
   if (value === "quality") return "Best mulig kvalitet";
-  if (value === "capacity") return "Høy kapasitet";
-  if (value === "flexibility") return "Fleksibilitet";
-  if (value === "durability") return "Lang levetid";
+  if (value === "capacity") return "Kraft og ytelse";
+  if (value === "flexibility") return "Kan brukes på flere måter";
+  if (value === "durability") return "Tåler tøff bruk";
   return "Ikke spesifisert";
 }
 
@@ -45,6 +49,7 @@ export default function ResultsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAnswers(loadGuideAnswers());
+    setAiRecommendation(null);
     setIsHydrated(true);
   }, []);
 
@@ -188,15 +193,15 @@ export default function ResultsPage() {
   if (!fallbackResult && !aiRecommendation) {
     return (
       <Section
-        title="Ingen anbefaling tilgjengelig ennå"
-        description="For å få en anbefaling må du svare på noen spørsmål i produktguiden."
+        title="Fortell oss litt om hva du trenger"
+        description="Da kan vi finne produkter som kan passe for deg."
       >
         <div className="flex gap-3">
           <Link
             href="/guide"
             className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
           >
-            Start produktguiden
+            Svar på spørsmålene
           </Link>
           <Link
             href="/products"
@@ -212,76 +217,72 @@ export default function ResultsPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-        <p className="font-semibold">Et utvalg ekte JDD-produkter</p>
+        <p className="font-semibold">Produkter fra JDD Utstyr</p>
         <p>
-          Priser og spesifikasjoner er hentet fra JDD Utstyr og kan endres.
-          Anbefalingen kombinerer AI-tolkning og registrerte produktdata.
+          Forslagene tar utgangspunkt i svarene dine og produktinformasjonen vi har.
+          Opplysninger og priser kan endres, så sjekk detaljene før du bestiller.
         </p>
       </div>
 
       <Section
-        title="Oppsummert behov"
-        description="Dette er grunnlaget for anbefalingen."
+        title="Dette har vi forstått"
+        description="Sjekk at vi har forstått det du ser etter."
       >
         <div className="grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
           <p>
-            <span className="font-semibold">Behov:</span>{" "}
+            <span className="font-semibold">Du ser etter:</span>{" "}
             {answers.productIntentText || "Ikke oppgitt"}
           </p>
           <p>
-            <span className="font-semibold">Hva trenger du:</span>{" "}
-            {answers.needText || "Ikke oppgitt"}
-          </p>
-          <p>
-            <span className="font-semibold">Hvor/hvordan brukes det:</span>{" "}
+            <span className="font-semibold">Bruk:</span>{" "}
             {answers.contextDetails || "Ikke oppgitt"}
           </p>
           <p>
-            <span className="font-semibold">Skal brukes med noe annet:</span>{" "}
+            <span className="font-semibold">Må passe sammen med:</span>{" "}
             {answers.specialRequirements || "Ikke oppgitt"}
           </p>
           <p>
-            <span className="font-semibold">Prioritering:</span>{" "}
+            <span className="font-semibold">Pris og kvalitet:</span>{" "}
             {valuePreferenceLabel(answers.valuePreference)}
           </p>
           <p>
-            <span className="font-semibold">Viktigste egenskap:</span>{" "}
+            <span className="font-semibold">Viktigst for deg:</span>{" "}
             {priorityLabel(answers.priority)}
           </p>
           <p>
-            <span className="font-semibold">Budsjett:</span>{" "}
+            <span className="font-semibold">Makspris:</span>{" "}
             {answers.budgetNok ? formatNok(answers.budgetNok) : "Ikke oppgitt"}
           </p>
         </div>
         {isAnalysing ? (
-          <p className="mt-3 text-sm text-slate-500">AI analyserer behovet ditt…</p>
+          <p className="mt-3 text-sm text-slate-500">Vi ser etter produkter som kan passe…</p>
         ) : aiRecommendation ? (
           <p className="mt-3 text-sm text-slate-600">
-            <span className="font-semibold">AI-vurdering:</span> {aiRecommendation.summary}
+            <span className="font-semibold">Om forslaget:</span> {aiRecommendation.summary}
           </p>
         ) : null}
       </Section>
 
       {aiRecommendation?.outOfScope ? (
         <Section
-          title="Behovet ser ut til å ligge utenfor sortimentet"
-          description="Vi har ikke et produkt som passer det ønskede behovet akkurat nå."
+          title="Vi fant ikke et passende produkt"
+          description="Vi fant dessverre ikke noe som ser ut til å passe godt nok."
         >
           <p className="text-sm text-slate-700">
-            For denne typen forespørsel selger vi ikke et produkt som matcher godt nok.
+            Prøv å justere svarene dine eller se gjennom hele sortimentet.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/guide?resume=1"
               className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
             >
-              Juster behov i guiden
+              Juster svarene mine
             </Link>
             <Link
               href="/products"
               className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
             >
-              Se vårt sortiment
+              Se alle produkter
             </Link>
           </div>
         </Section>
@@ -292,27 +293,13 @@ export default function ResultsPage() {
             product={bestProduct}
             recommendation={bestResult}
           />
-
-          <div className="flex flex-wrap gap-3">
-            <AddToCartButton
-              productId={bestProduct.id}
-              source="guide"
-              label="Legg anbefaling i handlekurv"
-            />
-            <Link
-              href="/cart"
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-            >
-              Gå til handlekurv
-            </Link>
-          </div>
         </>
       ) : null}
 
       {similarProducts.length > 0 ? (
         <Section
-          title="Lignende produkter"
-          description="Andre produkter som også passer til behovet ditt."
+          title="Flere produkter som kan passe"
+          description="Se flere alternativer som kan være aktuelle for deg."
         >
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {similarProducts.map((product) => (
@@ -332,14 +319,14 @@ export default function ResultsPage() {
           href="/guide?resume=1"
           className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
         >
-          Endre svar i guiden
+          Endre svarene mine
         </Link>
         <Link
           href="/guide"
           onClick={restartGuide}
           className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
         >
-          Start guiden på nytt
+          Start på nytt
         </Link>
       </div>
     </div>

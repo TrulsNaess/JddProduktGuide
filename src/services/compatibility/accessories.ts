@@ -33,7 +33,7 @@ export function getAccessorySuggestions(
         product: accessory,
         relationship: relation.relationship,
         status: relation.status,
-        reason: relation.note ?? "Relevans er hentet fra registrert kompatibilitet.",
+        reason: relation.note ?? "Kontroller at variant og tilkobling passer før bestilling.",
       } as AccessorySuggestion;
     })
     .filter((item): item is AccessorySuggestion => item !== null)
@@ -83,7 +83,7 @@ export function generatePackageSuggestions(
       matches.push({
         product,
         relationship: "recommended",
-        status: "compatible",
+        status: "unknown",
         reason,
       });
     }
@@ -126,7 +126,7 @@ export function generatePackageSuggestions(
 
     addFallback(
       vehicleCable,
-      "Generert tilbehørspakke for elektrisk tilkobling av produktet.",
+      "Mulig tilkobling. Kontroller kontakt, kabling og behov før bestilling.",
     );
   }
 
@@ -141,7 +141,7 @@ export function generatePackageSuggestions(
     });
     addFallback(
       trailerCable,
-      "Generert kabelsett som passer en vanlig tilhengerinstallasjon.",
+      "Mulig kabelsett for tilhengerlys. Sjekk kontakt og antall poler før bestilling.",
     );
   }
 
@@ -159,17 +159,26 @@ export function generatePackageSuggestions(
     });
     addFallback(
       cameraCable,
-      "Generert kabelløsning for tilkobling av kameraet.",
+      "Mulig tilkobling for kamera. Sjekk kontakt og kabellengde før bestilling.",
     );
   }
 
+  const isTrailerProduct =
+    normalizedCategory.includes("tilhenger") ||
+    normalizedText.includes("tilhenger");
   const bracket = accessories.find((accessory) => {
     const text = `${accessory.name} ${accessory.description}`
       .toLocaleLowerCase("nb");
-    return text.includes("brakett") || text.includes("festebr");
+    return (
+      (text.includes("brakett") || text.includes("festebr")) &&
+      (isTrailerProduct || !text.includes("tilhenger"))
+    );
   });
   if (bracket) {
-    addFallback(bracket, "Generert feste som kan brukes ved montering.");
+    addFallback(
+      bracket,
+      "Mulig monteringsfeste. Sjekk at festemålene passer produktet.",
+    );
   }
 
   return matches.slice(0, 4);

@@ -274,7 +274,7 @@ const expandedProductAreas = {
     priorities: ["price", "flexibility"],
   },
   portableLights: {
-    category: "Lommelykter · hode- og håndlykter",
+    category: "Lommelykter",
     useCases: ["maintenance", "workshop", "construction", "agriculture"],
     industries: ["Verksted", "Entreprenør", "Landbruk"],
     priorities: ["flexibility", "quality", "price"],
@@ -762,70 +762,6 @@ const expandedJddProducts: Product[] = (
       description:
         "Bajonettkontakt med 1 meter kabel for tilkobling til baklykt.",
       features: ["7-polet kontakt", "1 meter kabel"],
-    },
-    {
-      area: "portableLights",
-      sku: "S-HL82",
-      name: "Superfire HL82 hodelykt med bevegelsessensor",
-      sourceUrl:
-        "https://www.jddutstyr.no/superfire/s-hl82/superfire-hl82-motion-sensor-hodelykt-bevegelsessensor-og-justerbar-vinkel",
-      image:
-        "https://www.jddutstyr.no/thumbnails/s-hl82.900.webp?v=638555094716970000",
-      priceNok: 156,
-      description:
-        "Hodelykt fra Superfire med bevegelsessensor og justerbar lysvinkel.",
-      features: ["Bevegelsessensor", "Justerbar vinkel"],
-    },
-    {
-      area: "portableLights",
-      sku: "S-HL60",
-      name: "Superfire LED-hodelykt med USB-lading",
-      sourceUrl:
-        "https://www.jddutstyr.no/superfire/s-hl60/superfire-led-hodelykt-med-usb-lading-2500-lumen--36-watt--295-gram",
-      image:
-        "https://www.jddutstyr.no/thumbnails/s-hl60.900.webp?v=638555076461100000",
-      priceNok: 366,
-      description:
-        "USB-ladbar Superfire-hodelykt med oppgitt lysstyrke på 2500 lumen.",
-      features: ["USB-lading", "2500 lm", "36 W"],
-      specifications: [
-        { name: "Lysstyrke", value: "2500", unit: "lm" },
-        { name: "Effekt", value: "36", unit: "W" },
-      ],
-    },
-    {
-      area: "portableLights",
-      sku: "S-HL08",
-      name: "Superfire LED-hodelykt med USB-lading",
-      sourceUrl:
-        "https://www.jddutstyr.no/superfire/s-hl08/superfire-led-hodelykt-med-usb-lading-2000-lumen-og-kun-225-gram",
-      image:
-        "https://www.jddutstyr.no/thumbnails/hl08.900.webp?v=638725116197230000",
-      priceNok: 423,
-      description:
-        "USB-ladbar Superfire-hodelykt med oppgitt lysstyrke på 2000 lumen.",
-      features: ["USB-lading", "2000 lm", "225 g"],
-      specifications: [
-        { name: "Lysstyrke", value: "2000", unit: "lm" },
-        { name: "Vekt", value: "225", unit: "g" },
-      ],
-    },
-    {
-      area: "portableLights",
-      sku: "S-TH03",
-      name: "Superfire TH03 vinkellykt og hodelykt",
-      sourceUrl:
-        "https://www.jddutstyr.no/superfire/s-th03/superfire-th03-vinkellykt-og-hodelykt-460-lumen-og-kun-58-gram",
-      image:
-        "https://www.jddutstyr.no/thumbnails/s-th03.900.webp?v=638990575601070000",
-      priceNok: 209,
-      description:
-        "Kompakt vinkellykt som også kan brukes som hodelykt, med roterbart lampehode.",
-      features: ["460 lm", "180° roterbar", "58 g"],
-      specifications: [
-        { name: "Lysstyrke", value: "460", unit: "lm" },
-        { name: "Vekt", value: "58", unit: "g" },
-      ],
     },
     {
       area: "portableLights",
@@ -1375,76 +1311,6 @@ const additionalJddProducts: Product[] = [
         note:
           "Testeren støtter 7-polet tilkobling, og lyssettet er oppgitt med 7-polet støpsel. Testeren brukes til å kontrollere kjøretøyets kontakt.",
       },
-    ],
-  }),
-  createJddProduct({
-    sku: "L1401",
-    name: "Lumary Edge HL 450 hodelykt",
-    sourceUrl:
-      "https://www.jddutstyr.no/lumary/l1401/lumary-edge-hl-450-hodelykt-oppladbar--450-lumen",
-    image: "https://www.jddutstyr.no/thumbnails/l1401-1.900.webp?v=639275833652100000",
-    priceNok: 179,
-    category: "Hodelykter · oppladbare",
-    description:
-      "Lett, oppladbar hodelykt med 450 lm, sensorstyring og USB-C-lading.",
-    useCases: ["maintenance", "workshop", "other"],
-    industries: ["Verksted", "Vedlikehold", "Fritid"],
-    priorities: ["price", "flexibility"],
-    features: ["450 lm", "Sensorstyring", "USB-C-lading"],
-    specifications: [{ name: "Lysstyrke", value: "450", unit: "lm" }],
-  }),
-  createJddProduct({
-    sku: "L1412",
-    name: "Lumary Edge HL 2000 hodelykt",
-    sourceUrl:
-      "https://www.jddutstyr.no/lumary/l1412/lumary-edge-hl-2000-hodelykt-oppladbar--2000-lumen",
-    image: "https://www.jddutstyr.no/thumbnails/l1412_1.900.webp?v=639246332305930000",
-    priceNok: 958,
-    category: "Hodelykter · oppladbare",
-    description:
-      "Oppladbar hodelykt med opptil 2000 lm, boost-modus og 170 m rekkevidde.",
-    useCases: ["maintenance", "construction", "workshop", "other"],
-    industries: ["Verksted", "Entreprenør", "Vedlikehold"],
-    priorities: ["capacity", "quality"],
-    features: ["2000 lm", "170 m rekkevidde", "USB-C-lading", "IP54"],
-    specifications: [
-      { name: "Lysstyrke", value: "2000", unit: "lm" },
-      { name: "Rekkevidde", value: "170", unit: "m" },
-    ],
-  }),
-  createJddProduct({
-    sku: "L1411",
-    name: "Lumary Edge HL 700 hodelykt",
-    sourceUrl:
-      "https://www.jddutstyr.no/lumary/l1411/lumary-edge-hl-700-hodelykt-oppladbar--700-lumen",
-    image: "https://www.jddutstyr.no/thumbnails/l1411_1.900.webp?v=639246296519530000",
-    priceNok: 608,
-    category: "Hodelykter · oppladbare",
-    description:
-      "Oppladbar hodelykt med 700 lm, rødt lys og USB-C-lading.",
-    useCases: ["maintenance", "workshop", "other"],
-    industries: ["Verksted", "Vedlikehold", "Fritid"],
-    priorities: ["quality", "flexibility"],
-    features: ["700 lm", "Rødt lys", "USB-C-lading", "IP54"],
-    specifications: [{ name: "Lysstyrke", value: "700", unit: "lm" }],
-  }),
-  createJddProduct({
-    sku: "L1402",
-    name: "Lumary Edge HL 800 hodelykt",
-    sourceUrl:
-      "https://www.jddutstyr.no/lumary/l1402/lumary-edge-hl-800-hodelykt-oppladbar--800-lumen",
-    image: "https://www.jddutstyr.no/thumbnails/l1402_1.900.webp?v=639246224430270000",
-    priceNok: 697,
-    category: "Hodelykter · oppladbare",
-    description:
-      "Hodelykt med spot- og flomlys, 800 lm og opptil fire timers batteritid.",
-    useCases: ["maintenance", "construction", "workshop", "other"],
-    industries: ["Verksted", "Entreprenør", "Vedlikehold"],
-    priorities: ["capacity", "quality"],
-    features: ["800 lm", "Spot- og flomlys", "USB-C-lading", "IP54"],
-    specifications: [
-      { name: "Lysstyrke", value: "800", unit: "lm" },
-      { name: "Batteritid", value: "Opptil 4 timer" },
     ],
   }),
   createJddProduct({

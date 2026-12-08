@@ -2,6 +2,7 @@ import { ProductCatalog } from "@/src/components/products/product-catalog";
 import { Section } from "@/src/components/ui/section";
 import { productRepository } from "@/src/services/products/repository";
 import { Product } from "@/src/types/domain";
+import { Suspense } from "react";
 
 const categoryOrder = [
   "Arbeidslys",
@@ -33,7 +34,16 @@ function getDisplayCategory(product: Product): string {
   return category;
 }
 
-export default function ProductsPage() {
+async function ProductsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string | string[]; q?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const initialCategory =
+    typeof params.category === "string" ? params.category : undefined;
+  const initialQuery =
+    typeof params.q === "string" ? params.q : "";
   const productsByCategory = new Map<string, Product[]>();
   for (const product of productRepository.getAll()) {
     const category = getDisplayCategory(product);
@@ -65,8 +75,28 @@ export default function ProductsPage() {
       >
         <ProductCatalog
           categories={categories.map(([name, products]) => ({ name, products }))}
+          initialCategory={initialCategory}
+          initialQuery={initialQuery}
         />
       </Section>
     </div>
+  );
+}
+
+export default function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string | string[]; q?: string | string[] }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="border border-slate-300 bg-white p-6 text-sm text-slate-600">
+          Laster produkter…
+        </div>
+      }
+    >
+      <ProductsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

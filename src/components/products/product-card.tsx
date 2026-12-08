@@ -19,8 +19,8 @@ export function ProductCard({
   showAddToCart = false,
 }: ProductCardProps) {
   const content = (
-    <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition group-hover:border-orange-300 group-hover:shadow">
-      <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+    <article className="flex h-full flex-col border border-slate-300 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition group-hover:border-[#d71920] group-hover:shadow-md">
+      <div className="relative mb-4 aspect-[4/3] overflow-hidden border border-slate-200 bg-white">
         <Image
           src={product.image}
           alt={product.name}
@@ -59,7 +59,7 @@ export function ProductCard({
         <AddToCartButton
           productId={product.id}
           source="catalog"
-          className="mt-3 w-full rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
+          className="mt-3 w-full border-2 border-[#d71920] bg-[#d71920] px-4 py-2 text-sm font-bold !text-white hover:border-[#b51218] hover:bg-[#b51218]"
         />
       ) : null}
     </article>

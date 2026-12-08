@@ -55,7 +55,7 @@ export function AddToCartButton({
       return;
     }
 
-    setSelectedAccessoryIds(packageSuggestions.map((suggestion) => suggestion.product.id));
+    setSelectedAccessoryIds([]);
     setIsPackageOfferOpen(true);
   }
 
@@ -105,7 +105,17 @@ export function AddToCartButton({
             aria-labelledby={`package-offer-title-${baseProduct.id}`}
             className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
-            <p className="text-sm font-semibold text-emerald-700">Fullfør produktpakken</p>
+            <div className="flex items-start justify-between gap-4">
+              <p className="text-sm font-semibold text-emerald-700">Fullfør produktpakken</p>
+              <button
+                type="button"
+                onClick={() => setIsPackageOfferOpen(false)}
+                aria-label="Lukk tilbudet"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
             <h2
               id={`package-offer-title-${baseProduct.id}`}
               className="mt-1 text-2xl font-bold text-slate-900"
@@ -113,7 +123,8 @@ export function AddToCartButton({
               Velg hvordan du vil kjøpe {baseProduct.name}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Velg bare hovedproduktet, eller legg til nødvendig kabelsett og festebrakketter.
+              Du kan ta med foreslått tilbehør eller velge bare hovedproduktet. Sjekk at
+              tilkoblingene passer før du bestiller.
             </p>
 
             <div className="mt-5 space-y-3">
@@ -142,8 +153,14 @@ export function AddToCartButton({
                       {suggestion.product.name}
                     </span>
                     <span className="block text-xs text-slate-500">
-                      {suggestion.relationship === "required" ? "Påkrevd" : "Anbefalt"} ·{" "}
-                      {suggestion.reason}
+                      {suggestion.status === "unknown"
+                        ? "Må bekreftes"
+                        : suggestion.relationship === "required"
+                          ? "Påkrevd"
+                          : suggestion.relationship === "recommended"
+                            ? "Anbefalt"
+                            : "Valgfritt"}{" "}
+                      · {suggestion.reason}
                     </span>
                   </span>
                   <span className="shrink-0 text-sm font-semibold text-slate-900">
@@ -175,28 +192,24 @@ export function AddToCartButton({
               )}
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsPackageOfferOpen(false)}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-              >
-                Avbryt
-              </button>
-              <button
-                type="button"
-                onClick={addProductOnly}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-              >
-                Kun {baseProduct.name}
-              </button>
-              <button
-                type="button"
-                onClick={addCompletePackage}
-                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-blue-800"
-              >
-                Legg fullstendig pakke i handlekurven
-              </button>
+            <div className="mt-6">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={addProductOnly}
+                  className="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                >
+                  Kun {baseProduct.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={addCompletePackage}
+                  disabled={selectedAccessories.length === 0}
+                  className="min-w-0 rounded-md bg-blue-700 px-3 py-2 text-sm font-semibold !text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Legg hovedprodukt og valgt tilbehør i handlekurven
+                </button>
+              </div>
             </div>
           </section>
         </div>

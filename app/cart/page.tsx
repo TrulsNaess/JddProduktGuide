@@ -260,6 +260,23 @@ export default function CartPage() {
           </div>
         </>
       )}
+
+      <aside className="flex flex-col gap-3 rounded-xl border border-[#b51218] bg-[#d71920] p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-bold">Monteringshjelp på video</h2>
+          <p className="mt-1 text-sm text-white">
+            Se monteringsvideoer og praktiske tips på JDD Utstyrs YouTube-kanal.
+          </p>
+        </div>
+        <a
+          href="https://www.youtube.com/@JDDutstyr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-md bg-white px-4 py-2 text-sm font-bold !text-black hover:bg-slate-100"
+        >
+          Se JDD Utstyr på YouTube
+        </a>
+      </aside>
     </div>
   );
 }

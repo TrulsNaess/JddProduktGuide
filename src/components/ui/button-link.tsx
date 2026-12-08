@@ -8,12 +8,12 @@ interface ButtonLinkProps {
 }
 
 const baseClass =
-  "inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition";
+  "inline-flex min-h-11 items-center justify-center rounded px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition";
 
 const variants = {
-  primary: "bg-blue-700 !text-white hover:bg-blue-800",
+  primary: "border-2 border-[#d71920] bg-[#d71920] !text-white hover:border-[#b51218] hover:bg-[#b51218]",
   secondary:
-    "border border-slate-300 bg-white !text-slate-900 hover:border-slate-400 hover:bg-slate-50",
+    "border-2 border-[#d71920] bg-white !text-[#d71920] hover:bg-red-50",
 };
 
 export function ButtonLink({ href, children, variant = "primary" }: ButtonLinkProps) {

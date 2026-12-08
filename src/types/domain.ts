@@ -69,6 +69,7 @@ export interface Product {
 }
 
 export interface GuideAnswers {
+  runId?: string;
   useCase?: GuideUseCase;
   environment?: Environment;
   usageIntensity?: UsageIntensity;

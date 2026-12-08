@@ -56,7 +56,7 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
 
       <Section
         title={product.name}
-        description={product.description}
+        description={product.shortDescription}
         eyebrow={product.category}
       >
         <div className="grid gap-5 lg:grid-cols-3">
@@ -71,7 +71,6 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
           </div>
           <div className="space-y-3 lg:col-span-2">
             <p className="text-lg font-semibold text-slate-900">{formatNok(product.priceNok)}</p>
-            <p className="text-sm text-slate-600">{product.shortDescription}</p>
             <div className="flex flex-wrap gap-2">
               {product.features.map((feature) => (
                 <Tag key={feature} text={feature} tone="neutral" />
@@ -85,34 +84,51 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
               >
                 Gå til handlekurv
               </Link>
+              <a
+                href={product.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+              >
+                Full produktinfo hos JDD Utstyr
+              </a>
             </div>
           </div>
         </div>
       </Section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Produktspesifikasjoner">
-          <ul className="space-y-2 text-sm text-slate-700">
-            {product.specifications.map((spec) => (
-              <li key={spec.name} className="flex items-center justify-between gap-3">
-                <span className="font-medium">{spec.name}</span>
-                <span>
-                  {spec.value}
-                  {spec.unit ? ` ${spec.unit}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Section>
+      <details className="border border-slate-300 bg-white">
+        <summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900 hover:bg-slate-50">
+          Vis tekniske detaljer og full produktbeskrivelse
+        </summary>
+        <div className="grid gap-6 border-t border-slate-200 p-5 lg:grid-cols-2">
+          <Section title="Full produktbeskrivelse">
+            <p className="whitespace-pre-line text-sm text-slate-700">{product.description}</p>
+          </Section>
 
-        <Section title="Begrensninger og forbehold">
-          <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
-            {product.limitations.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </Section>
-      </div>
+          <Section title="Produktspesifikasjoner">
+            <ul className="space-y-2 text-sm text-slate-700">
+              {product.specifications.map((spec) => (
+                <li key={spec.name} className="flex items-center justify-between gap-3">
+                  <span className="font-medium">{spec.name}</span>
+                  <span>
+                    {spec.value}
+                    {spec.unit ? ` ${spec.unit}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section title="Begrensninger og forbehold">
+            <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
+              {product.limitations.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+      </details>
 
       {suggestedPackageAccessories.length > 0 ? (
         <Section
