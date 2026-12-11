@@ -160,8 +160,9 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
                   <AddToCartButton
                     productId={item.product.id}
                     source="catalog"
+                    packageBaseProductId={product.id}
                     className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100"
-                    label="Legg til"
+                    label="Legg til pakke"
                   />
                 </div>
               </div>

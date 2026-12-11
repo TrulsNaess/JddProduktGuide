@@ -34,7 +34,11 @@ export function RecommendationCard({
 
       <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.9fr)]">
         <div className="grid min-w-0 gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-50 sm:aspect-square">
+          <Link
+            href={`/products/${product.slug}`}
+            aria-label={`Se detaljer for ${product.name}`}
+            className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-50 sm:aspect-square"
+          >
             <Image
               src={product.image}
               alt={product.name}
@@ -42,7 +46,7 @@ export function RecommendationCard({
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="scale-110 object-contain p-3"
             />
-          </div>
+          </Link>
 
           <div className="min-w-0">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">{product.name}</h2>
@@ -119,13 +123,7 @@ export function RecommendationCard({
             label="Legg i handlekurv"
             className="w-full rounded-md bg-slate-900 px-5 py-3 text-sm font-semibold !text-white hover:bg-slate-800 sm:w-auto"
           />
-          <div className="grid grid-cols-2 gap-3 sm:ml-auto sm:flex">
-            <Link
-              href={`/products/${product.slug}`}
-              className="rounded-md border border-slate-300 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-900 hover:bg-slate-50"
-            >
-              Se produktdetaljer
-            </Link>
+          <div className="sm:ml-auto">
             <Link
               href="/cart"
               className="rounded-md border-2 border-slate-900 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-900 hover:bg-slate-100"

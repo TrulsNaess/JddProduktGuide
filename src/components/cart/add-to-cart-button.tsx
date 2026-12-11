@@ -14,6 +14,7 @@ interface AddToCartButtonProps {
   label?: string;
   source?: AddToCartSource;
   suppressPackageOffer?: boolean;
+  packageBaseProductId?: string;
 }
 
 export function AddToCartButton({
@@ -23,6 +24,7 @@ export function AddToCartButton({
   label = "Legg i handlekurv",
   source,
   suppressPackageOffer = false,
+  packageBaseProductId,
 }: AddToCartButtonProps) {
   const [added, setAdded] = useState(false);
   const [isPackageOfferOpen, setIsPackageOfferOpen] = useState(false);
@@ -48,6 +50,20 @@ export function AddToCartButton({
     : null;
 
   function handleClick() {
+    if (packageBaseProductId) {
+      addToCart(packageBaseProductId, quantity, {
+        source,
+        suppressPackageOffer: true,
+      });
+      addToCart(productId, quantity, {
+        source,
+        suppressPackageOffer: true,
+      });
+      setAdded(true);
+      window.setTimeout(() => setAdded(false), 1300);
+      return;
+    }
+
     if (suppressPackageOffer || packageSuggestions.length === 0) {
       addToCart(productId, quantity, { source, suppressPackageOffer });
       setAdded(true);
@@ -123,8 +139,8 @@ export function AddToCartButton({
               Velg hvordan du vil kjøpe {baseProduct.name}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Du kan ta med foreslått tilbehør eller velge bare hovedproduktet. Sjekk at
-              tilkoblingene passer før du bestiller.
+              Du kan ta med foreslått tilbehør eller velge bare hovedproduktet.{" "}
+              <strong>Sjekk at tilkoblingene passer før du bestiller.</strong>
             </p>
 
             <div className="mt-5 space-y-3">
